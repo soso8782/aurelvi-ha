@@ -1817,8 +1817,7 @@
     function sensorUpdate(data) {
       sensorData = data;
       var d = ctx.device(),
-        auto = d.autoBrightness || {},
-        screen = d.screensaver || {};
+        auto = d.autoBrightness || {};
       if (data.lux !== undefined) {
         publish(
           "sys/light",
@@ -1851,7 +1850,8 @@
           if((d.proximity || {}).on!==undefined)wakeNear=value<=max*Number(d.proximity.on)/100;
           if((d.motion || {}).on!==undefined)motionNear=value<=max*Number(d.motion.on)/100;
         }
-        if (wakeNear && screen.wakeOnProximity !== false) ctx.wake();
+        if (ctx.proximity) ctx.proximity(wakeNear);
+        else if (wakeNear && (d.screensaver || {}).wakeOnProximity !== false) ctx.wake();
         if (motionNear) {
           if ((d.motion || {}).enabled === true) {
             motion = true;

@@ -87,6 +87,14 @@ APK 0.3.4 adds four alarm tones, preview, volume and optional fade-in. Its bird 
 
 APK: [public signed releases](https://github.com/soso8782/aurelvi-apk/releases/latest).
 
+## Night display and proximity wake
+
+In Studio, select the panel and open its display settings. Set the night start and end hours, the screensaver delay and **Night screen off after (s)**. The last value is the additional wait after the screensaver starts. Set it above zero and turn on **Wake on proximity**.
+
+For example, use 22:00–07:00, a 30-second screensaver delay and another 30 seconds before blanking. At night, the delay starts again when the panel's proximity sensor clears. Approaching the built-in sensor or touching the panel restores the controls. At the end of the night schedule, the dimmed screensaver returns. Publish sensor motion separately if you also want a motion entity in Home Assistant.
+
+The panel stays running so the sensor and MQTT can respond. The actual minimum backlight level depends on the panel firmware. Proximity detection range depends on the device; check sensor availability in the panel's advanced settings.
+
 ## Automatický reštart panelu (watchdog)
 
 Aurelvi can reboot a panel that has dropped off MQTT. ADB goes straight from HA to the panel over the LAN, so it still works when the panel's MQTT link is down. Enable network debugging on the panel and run **Connect / test ADB** once in Studio (Setup / Update), accepting the authorization prompt; HA then remembers the panel's ADB address (falling back to the IP the panel reports, port 5555).

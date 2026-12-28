@@ -18,6 +18,8 @@
     lastTouch = Date.now(),
     sleeping = false,
     blanked = false,
+    nightBlanked = false,
+    proximityNear = false,
     toastTimer,
     F = null,
     A = null,
@@ -671,8 +673,9 @@
       );
   }
   function brightness(value) {
-    if (A) A.screen(value, !sleeping);
-    if (N) N.setBrightness(Math.max(0.05, Math.min(1, Number(value) || 0.05)));
+    var level = blanked ? 0 : Math.max(0.05, Math.min(1, Number(value) || 0.05));
+    if (A) A.screen(level, !sleeping);
+    if (N) N.setBrightness(level);
   }
   function info() {
     var doc = {
@@ -728,11 +731,32 @@
     if (sleeping) {
       sleeping = false;
       blanked = false;
+      nightBlanked = false;
       document.body.classList.remove("screen-blanked");
       brightness(A ? A.defaultBrightness() : 1);
       render();
       publishInfo();
     }
+  }
+  function proximity(near) {
+    var screen = deviceCfg.screensaver || {};
+    if (screen.wakeOnProximity === false) {
+      proximityNear = false;
+      return;
+    }
+    var wasNear = proximityNear;
+    proximityNear = near;
+    if (near && !wasNear) wake();
+    if (!near && wasNear && Number(screen.nightOffAfter) > 0) lastTouch = Date.now();
+  }
+  function blankScreen(forNight) {
+    sleeping = true;
+    blanked = true;
+    nightBlanked = forNight;
+    if (F) F.stopCamera();
+    $("surface").textContent = "";
+    document.body.classList.add("screen-blanked");
+    brightness(0);
   }
   function applyDevice(doc) {
     if(window.AurelviI18n){var languageDevice=arguments[0]||{};window.AurelviI18n.setLanguage(window.AurelviI18n.preferred(languageDevice.uiLanguage||languageDevice.clockLanguage||'en'));}
@@ -843,13 +867,8 @@
       }
     } else if (cmd === "screen") {
       wake();
-      if (doc.action === "off") {
-        sleeping = true;
-        blanked = true;
-        if (F) F.stopCamera();
-        brightness(0.05);
-        $("surface").textContent = "";
-      } else if (doc.action === "dim")
+      if (doc.action === "off") blankScreen(false);
+      else if (doc.action === "dim")
         brightness(doc.brightness === undefined ? 0.3 : doc.brightness);
       publishInfo();
     }
@@ -1062,10 +1081,27 @@
       pageIndex = defaultIndex;
       render();
     }
-    var after = Number((deviceCfg.screensaver || {}).after) || 180;
+    var screen = deviceCfg.screensaver || {},
+      after = Number(screen.after) || 180,
+      nightAfter = Number(screen.nightOffAfter || 0),
+      hour = new Date().getHours(),
+      night = deviceCfg.nightMode || {},
+      start = Number(night.start === undefined ? 22 : night.start),
+      end = Number(night.end === undefined ? 7 : night.end),
+      inNight = start > end ? hour >= start || hour < end : hour >= start && hour < end,
+      nightOff = nightAfter > 0 && inNight,
+      presenceKeepsAwake = nightOff && screen.wakeOnProximity !== false && proximityNear;
+
+    if (nightBlanked && !nightOff) {
+      nightBlanked = false;
+      blanked = false;
+      document.body.classList.remove("screen-blanked");
+      brightness(Number(screen.dimLevel) || 0.15);
+    }
     if (
-      Date.now() - lastTouch > after * 1000 &&
+      idle > after &&
       !sleeping &&
+      !presenceKeepsAwake &&
       !(F && F.keepAwake()) && !(window.AurelviIntercom && window.AurelviIntercom.isBusy())
     ) {
       sleeping = true;
@@ -1078,9 +1114,10 @@
       brightness(Number((deviceCfg.screensaver || {}).dimLevel) || 0.15);
       publishInfo();
     } else if (sleeping && !blanked) {
-      var nightAfter=Number((deviceCfg.screensaver || {}).nightOffAfter || 0),hour=new Date().getHours(),night=deviceCfg.nightMode || {},start=Number(night.start===undefined?22:night.start),end=Number(night.end===undefined?7:night.end);
-      var inNight=start>end ? hour>=start || hour<end : hour>=start && hour<end;
-      if(nightAfter>0 && inNight && idle>after+nightAfter){blanked=true;$("surface").textContent="";document.body.classList.add("screen-blanked");brightness(.05);return;}
+      if (nightOff && !presenceKeepsAwake && idle > after + nightAfter) {
+        blankScreen(true);
+        return;
+      }
       $("surface").textContent = "";
       clock($("surface"));
     } else if (!sleeping && config.pages[pageIndex].type === "clock") render();
@@ -1119,6 +1156,7 @@
     publishInfo: publishInfo,
     toast: toast,
     wake: wake,
+    proximity: proximity,
     brightness: brightness,
     send: sendEvent,
     glyph: glyph,
