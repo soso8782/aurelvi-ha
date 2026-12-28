@@ -7,6 +7,10 @@
 
 # Changelog
 
+## 0.3.28
+
+- Configure night display blanking and wake on approach in Studio. Pair with Aurelvi Panel 0.3.19 for proximity-aware dimming, blanking and wake.
+
 ## 0.3.27
 
 - A panel without a chosen clock language now follows Home Assistant's language (Slovak, Czech, German, Hungarian or Italian; English otherwise) for the date, weekday and panel labels such as "Set alarm". An explicit choice in Studio still wins.
