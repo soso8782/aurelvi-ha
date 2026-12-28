@@ -1,7 +1,7 @@
 {
   "domain": "aurelvi",
   "name": "Aurelvi",
-  "version": "0.3.28",
+  "version": "0.3.29",
   "config_flow": true,
   "single_config_entry": true,
   "dependencies": [

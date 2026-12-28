@@ -7,6 +7,10 @@
 
 # Changelog
 
+## 0.3.29
+
+- Add an ADB sleep command that switches off the Android display and a Home Assistant blueprint for waking it from a separate room presence sensor.
+
 ## 0.3.28
 
 - Configure night display blanking and wake on approach in Studio. Pair with Aurelvi Panel 0.3.19 for proximity-aware dimming, blanking and wake.
