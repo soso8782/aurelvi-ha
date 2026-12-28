@@ -166,7 +166,7 @@ adb_command:
       required: true
       selector:
         select:
-          options: [wake, power, back, home, launch, reboot, connect]
+          options: [wake, sleep, power, back, home, launch, reboot, connect]
     host:
       name: Panel IP (optional)
       description: Overrides the stored address or the IP reported by the panel.

@@ -1,0 +1,75 @@
+blueprint:
+  name: Aurelvi night display and presence
+  description: Put the Android display to sleep over ADB at night and wake on room presence.
+  domain: automation
+  input:
+    panel_id:
+      name: Aurelvi panel ID
+      selector:
+        text: {}
+    presence_sensor:
+      name: Independent presence sensor
+      description: Choose a Home Assistant sensor that keeps reporting while the panel sleeps.
+      selector:
+        entity:
+          filter:
+            - domain: binary_sensor
+    night_start:
+      name: Night starts
+      default: "22:00:00"
+      selector:
+        time: {}
+    night_end:
+      name: Night ends
+      default: "07:00:00"
+      selector:
+        time: {}
+
+mode: queued
+max: 5
+variables:
+  presence_sensor: !input presence_sensor
+triggers:
+  - trigger: state
+    entity_id: !input presence_sensor
+    to: "off"
+    for: "00:01:00"
+    id: cleared
+  - trigger: state
+    entity_id: !input presence_sensor
+    to: "on"
+    id: detected
+  - trigger: time
+    at: !input night_start
+    id: night_start
+  - trigger: time
+    at: !input night_end
+    id: night_end
+actions:
+  - choose:
+      - conditions:
+          - condition: trigger
+            id: [detected, night_end]
+        sequence:
+          - action: aurelvi.adb_command
+            data:
+              panel_id: !input panel_id
+              operation: wake
+          - action: aurelvi.wake
+            data:
+              panel_id: !input panel_id
+      - conditions:
+          - condition: trigger
+            id: [cleared, night_start]
+          - condition: time
+            after: !input night_start
+            before: !input night_end
+          - condition: template
+            value_template: >-
+              {{ is_state(presence_sensor, 'off') and
+                 (now() - states[presence_sensor].last_changed).total_seconds() >= 60 }}
+        sequence:
+          - action: aurelvi.adb_command
+            data:
+              panel_id: !input panel_id
+              operation: sleep

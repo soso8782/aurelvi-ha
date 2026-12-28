@@ -95,6 +95,12 @@ For example, use 22:00–07:00, a 30-second screensaver delay and another 30 sec
 
 The panel stays running so the sensor and MQTT can respond. The actual minimum backlight level depends on the panel firmware. Proximity detection range depends on the device; check sensor availability in the panel's advanced settings.
 
+### Switch the Android display off
+
+For hardware display sleep, authorize network ADB in Studio **Setup / Update** and use the [night display blueprint](examples/panel-night-display.yaml). Select an independent Home Assistant presence sensor and enter the panel ID. The blueprint sleeps the display after one minute without presence at night, then wakes it when presence returns or the night interval ends. Set the Studio **Night screen off after (s)** value to zero for that panel so the local blanking timer does not run alongside the automation.
+
+To test the two directions before enabling the automation, run `aurelvi.adb_command` with `operation: sleep`, then with `operation: wake`. Verify that the device stays reachable over ADB while the screen is off. The built-in Android proximity sensor may stop delivering updates while Android is asleep, depending on the device firmware.
+
 ## Automatický reštart panelu (watchdog)
 
 Aurelvi can reboot a panel that has dropped off MQTT. ADB goes straight from HA to the panel over the LAN, so it still works when the panel's MQTT link is down. Enable network debugging on the panel and run **Connect / test ADB** once in Studio (Setup / Update), accepting the authorization prompt; HA then remembers the panel's ADB address (falling back to the IP the panel reports, port 5555).

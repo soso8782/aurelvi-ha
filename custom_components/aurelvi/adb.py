@@ -15,6 +15,7 @@ COMPONENT = "sk.openpanel.nspanel/.MainActivity"
 APK_REPOSITORY = "soso8782/aurelvi-apk"
 COMMANDS = {
     "wake": "input keyevent 224",
+    "sleep": "input keyevent 223",
     "power": "input keyevent 26",
     "back": "input keyevent 4",
     "home": "input keyevent 3",
@@ -26,7 +27,7 @@ COMMANDS = {
     "reboot": "reboot",
     "connect": "getprop ro.product.model",
 }
-SERVICE_OPERATIONS = ("wake", "power", "back", "home", "launch", "reboot", "connect")
+SERVICE_OPERATIONS = ("wake", "sleep", "power", "back", "home", "launch", "reboot", "connect")
 MAX_APK = 64 * 1024 * 1024
 APK_TRANSFER_TIMEOUT = 120
 APK_INSTALL_TIMEOUT = 180
