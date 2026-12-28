@@ -1600,6 +1600,7 @@ if(root.document&&DATA.mount!==false){if(root.document.readyState==='loading')ro
         [this.device.motion,"clearS",tr("studio.display.presence_clear_delay_s"),15,1,600],
         [this.device.motion,"on",tr("studio.display.detection_threshold_of_sensor_range"),40,1,100],
         [this.device.proximity,"on",tr("studio.display.wake_threshold_of_sensor_range"),40,1,100],
+        [this.device.proximity,"rawNearAt",tr("studio.display.wake_on_proximity") + " (raw ≥, 0 = auto)",0,0,65535],
         [this.device.screensaver,"nightOffAfter",tr("studio.display.night_screen_off_after_s"),0,0,86400],
         [this.device,"clockDateSize",tr("studio.display.date_size_px"),13,8,32]];
       options.forEach(([object,key,label,fallback,min,max])=>this.field(extra,label,object[key]===undefined?fallback:object[key],v=>this.update(()=>object[key]=v),{type:"number",min,max}));

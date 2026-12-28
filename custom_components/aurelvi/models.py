@@ -212,6 +212,7 @@ def validate_device(device,page_count):
     if 'clockLanguage' in d and d['clockLanguage'] not in {'en-GB','sk-SK','hu-HU','de-DE','cs-CZ','it-IT'}:raise ValueError(msg('backend.models.invalid_clock_language'))
     for group in ['motion','proximity']:
         if 'on' in d.get(group,{}):number(d[group]['on'],1,100)
+    if 'rawNearAt' in d.get('proximity',{}):number(d['proximity']['rawNearAt'],0,65535)
     if 'clearS' in d.get('motion',{}):number(d['motion']['clearS'],1,600)
     saver=d.get('screensaver',{})
     if 'nightOffAfter' in saver:number(saver['nightOffAfter'],0,86400)

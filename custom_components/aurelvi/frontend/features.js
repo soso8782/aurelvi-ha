@@ -1845,10 +1845,13 @@
       if (data.hasProximity && data.proximity !== undefined) {
         var near = data.near === true;
         var max=Number(data.proximityMax), value=Number(data.proximity);
-        var wakeNear=near, motionNear=near;
-        if(max>0 && isFinite(value)) {
-          if((d.proximity || {}).on!==undefined)wakeNear=value<=max*Number(d.proximity.on)/100;
-          if((d.motion || {}).on!==undefined)motionNear=value<=max*Number(d.motion.on)/100;
+        var wakeNear = near, motionNear = near;
+        var rawNearAt = Number((d.proximity || {}).rawNearAt);
+        if (isFinite(value) && isFinite(rawNearAt) && rawNearAt > 0) {
+          wakeNear = motionNear = value >= rawNearAt;
+        } else if (max > 0 && isFinite(value)) {
+          if ((d.proximity || {}).on !== undefined) wakeNear = value <= max * Number(d.proximity.on) / 100;
+          if ((d.motion || {}).on !== undefined) motionNear = value <= max * Number(d.motion.on) / 100;
         }
         if (ctx.proximity) ctx.proximity(wakeNear);
         else if (wakeNear && (d.screensaver || {}).wakeOnProximity !== false) ctx.wake();
