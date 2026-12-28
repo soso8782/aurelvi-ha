@@ -7,6 +7,10 @@
 
 # Changelog
 
+## 0.3.30
+
+- Support a configurable raw proximity threshold for NSPanel Pro firmware whose proximity readings rise when a hand approaches. The threshold is shared by display wake and motion reporting.
+
 ## 0.3.29
 
 - Add an ADB sleep command that switches off the Android display and a Home Assistant blueprint for waking it from a separate room presence sensor.
